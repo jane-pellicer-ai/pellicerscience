@@ -35,6 +35,58 @@
     color: var(--ink);
     font-family: "IBM Plex Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ============ ANIMATIONS ============ */
+  @keyframes riseIn {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes slideRight {
+    from { opacity: 0; transform: translateX(-24px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes drawRule {
+    from { transform: scaleX(0); } to { transform: scaleX(1); }
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.25); opacity: .6; }
+  }
+  @keyframes heroShimmer {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-10px, 8px) scale(1.05); }
+    100% { transform: translate(0, 0) scale(1); }
+  }
+  @keyframes heroRise {
+    to { transform: translateY(0); }
+  }
+
+  /* Reveal-on-scroll utility */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: .08s; }
+  .reveal-delay-2 { transition-delay: .16s; }
+  .reveal-delay-3 { transition-delay: .24s; }
+  .reveal-delay-4 { transition-delay: .32s; }
+  .reveal-rule { transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+  .reveal-rule.in { transform: scaleX(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    .reveal { opacity: 1; transform: none; }
+    .reveal-rule { transform: none; }
   }
 
   a { color: inherit; text-decoration: none; }
@@ -95,6 +147,7 @@
     width: 10px; height: 10px;
     background: var(--rust); border-radius: 50%;
     box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--rust);
+    animation: pulseDot 3.2s ease-in-out infinite;
   }
   .nav-links {
     display: flex; justify-content: center; gap: 34px;
@@ -104,9 +157,19 @@
   }
   .nav-links a {
     position: relative; padding: 4px 0;
-    transition: color .15s;
+    transition: color .2s;
+  }
+  .nav-links a::after {
+    content: ""; position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 1px; background: var(--rust);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .35s cubic-bezier(.2,.7,.2,1);
   }
   .nav-links a:hover { color: var(--rust); }
+  .nav-links a:hover::after { transform: scaleX(1); }
+  .nav-links a.active { color: var(--rust); }
+  .nav-links a.active::after { transform: scaleX(1); }
   .nav-cta {
     font-family: "IBM Plex Mono", monospace;
     font-size: 11px; letter-spacing: .16em;
@@ -114,11 +177,30 @@
     color: var(--paper); background: var(--loam);
     padding: 10px 16px; border-radius: 2px;
     display: inline-flex; align-items: center; gap: 8px;
-    transition: background .15s;
+    transition: background .2s, transform .2s, box-shadow .3s;
+    position: relative; overflow: hidden;
   }
-  .nav-cta:hover { background: var(--loam-2); }
-  .nav-cta .arr { transition: transform .2s; }
-  .nav-cta:hover .arr { transform: translateX(3px); }
+  .nav-cta .arr { transition: transform .25s cubic-bezier(.2,.7,.2,1); }
+  .nav-cta:hover {
+    background: var(--rust);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 20px -12px rgba(36,21,7,.5);
+  }
+  .nav-cta:hover .arr { transform: translateX(4px); }
+
+  /* Mobile menu button */
+  .nav-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--loam);
+    color: var(--loam);
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px; letter-spacing: .18em;
+    text-transform: uppercase;
+    padding: 8px 12px; border-radius: 2px;
+    cursor: pointer;
+  }
+  .nav-toggle:hover { background: var(--loam); color: var(--paper); }
 
   /* ============ HERO ============ */
   .hero {
@@ -137,6 +219,7 @@
     width: 520px; height: 520px; border-radius: 50%;
     background: radial-gradient(closest-side, rgba(232,178,58,.22), transparent 70%);
     filter: blur(10px);
+    animation: heroShimmer 14s ease-in-out infinite;
   }
   .hero-inner {
     position: relative;
@@ -155,13 +238,23 @@
     width: 6px; height: 6px;
     background: var(--gold); border-radius: 50%;
     margin-right: 8px; vertical-align: middle;
+    animation: pulseDot 2.6s ease-in-out infinite;
   }
   .hero h1 {
-    font-size: clamp(58px, 8.5vw, 124px);
+    font-size: clamp(48px, 8.5vw, 124px);
     line-height: .9; letter-spacing: -.025em;
     color: var(--paper);
     max-width: 14ch; text-wrap: balance;
   }
+  .hero h1 .line { display: block; overflow: hidden; }
+  .hero h1 .line > span {
+    display: inline-block;
+    transform: translateY(110%);
+    animation: heroRise .9s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .hero h1 .line:nth-child(1) > span { animation-delay: .1s; }
+  .hero h1 .line:nth-child(2) > span { animation-delay: .22s; }
+  .hero h1 .line:nth-child(3) > span { animation-delay: .34s; }
   .hero h1 em { font-style: italic; color: var(--gold); }
   .hero h1 .rust { color: var(--rust); font-style: italic; }
   .hero-foot {
@@ -254,8 +347,21 @@
     border-right: 1px solid var(--loam);
     display: flex; flex-direction: column;
     gap: 10px; min-height: 260px;
+    transition: background .3s ease, transform .3s ease;
+    position: relative; cursor: default;
   }
   .pillar:last-child { border-right: none; }
+  .pillar::before {
+    content: ""; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: var(--rust);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .pillar:hover { background: var(--paper-3); }
+  .pillar:hover::before { transform: scaleX(1); }
+  .pillar:hover h4 { color: var(--rust); }
+  .pillar h4 { transition: color .3s; }
   .pillar .n {
     font-family: "IBM Plex Mono", monospace;
     font-size: 10px; letter-spacing: .22em;
@@ -315,7 +421,18 @@
     gap: 32px; padding: 28px 0;
     border-bottom: 1px solid var(--loam);
     align-items: start;
+    transition: padding .3s ease, background .3s ease;
+    position: relative;
   }
+  .arow::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(194,74,30,.08), transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .arow:hover { padding-left: 14px; }
+  .arow:hover::before { opacity: 1; }
+  .arow:hover h4 em { color: var(--gold); }
+  .arow h4 em { transition: color .3s; }
   .arow .idx {
     font-family: "IBM Plex Mono", monospace;
     font-size: 11px; letter-spacing: .22em;
@@ -362,7 +479,9 @@
     background-repeat: no-repeat;
     background-position: center;
     flex-shrink: 0;
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
   }
+  .property .layout:hover .photo { transform: scale(1.02); }
   .property .side {
     padding: 36px 36px 30px;
     display: flex; flex-direction: column; gap: 18px;
@@ -414,8 +533,13 @@
     padding: 30px 24px 36px;
     border-right: 1px solid var(--loam);
     display: flex; flex-direction: column; gap: 12px;
+    transition: background .3s, transform .3s;
+    position: relative;
   }
   .ag:last-child { border-right: none; }
+  .ag:hover { background: var(--paper-3); transform: translateY(-4px); }
+  .ag:hover h4 em { color: var(--gold); }
+  .ag h4 em { transition: color .3s; }
   .ag .hd {
     display: flex; align-items: baseline;
     justify-content: space-between; gap: 12px;
@@ -510,10 +634,19 @@
     font-family: "IBM Plex Mono", monospace;
     font-size: 11px; letter-spacing: .2em;
     text-transform: uppercase; border-radius: 2px;
-    transition: background .15s, color .15s;
-    border: none; cursor: pointer;
+    transition: background .2s, color .2s, transform .2s, box-shadow .3s;
+    position: relative; overflow: hidden;
   }
-  .contact-card .btn:hover { background: var(--gold); color: var(--loam); }
+  .contact-card .btn::after {
+    content: "\2192"; display: inline-block;
+    transition: transform .25s cubic-bezier(.2,.7,.2,1);
+  }
+  .contact-card .btn:hover {
+    background: var(--gold); color: var(--loam);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -8px rgba(0,0,0,.4);
+  }
+  .contact-card .btn:hover::after { transform: translateX(6px); }
 
   /* ============ FOOTER ============ */
   footer {
@@ -559,45 +692,72 @@
     }
   }
 
-  @media (max-width: 900px) {
-    .wrap, .hero-inner { padding-left: 24px; padding-right: 24px; }
-    .nav-links { display: none; }
-    .nav-inner { grid-template-columns: auto auto; gap: 20px; }
-    .hero-foot { grid-template-columns: 1fr; gap: 28px; }
-    .sec-head { grid-template-columns: 1fr; gap: 12px; margin-bottom: 30px; }
-    .sec-head .l .num { font-size: 56px; }
-    .manifesto .body { grid-template-columns: 1fr; gap: 28px; }
-    .pillars { grid-template-columns: 1fr 1fr; }
-    .pillar { border-right: none; border-bottom: 1px solid var(--loam); }
-    .pillar:nth-child(odd) { border-right: 1px solid var(--loam); }
-    .property .layout { grid-template-columns: 1fr; }
-    .property .photo {
-      width: 100%; max-width: 672px;
-      height: auto; aspect-ratio: 672 / 384;
-      background-size: contain;
-    }
-    .arow { grid-template-columns: 40px 1fr; gap: 16px; }
-    .arow .tag { display: none; }
-    .arow h4 { font-size: 26px; }
-    .arow p { grid-column: 1 / -1; }
+  @media (max-width: 1024px) {
+    .wrap, .hero-inner { padding-left: 32px; padding-right: 32px; }
+    .nav-links { gap: 24px; }
+    .sec-head { grid-template-columns: .3fr 1fr; gap: 28px; }
+    .pillars { grid-template-columns: repeat(2, 1fr); }
+    .pillar { border-right: 1px solid var(--loam); border-bottom: 1px solid var(--loam); }
+    .pillar:nth-child(2n) { border-right: none; }
+    .pillar:nth-last-child(-n+2) { border-bottom: none; }
     .agenda-grid { grid-template-columns: 1fr; }
     .ag { border-right: none; border-bottom: 1px solid var(--loam); }
-    .contact-inner { grid-template-columns: 1fr; gap: 36px; }
-    footer .wrap { grid-template-columns: 1fr; gap: 20px; }
-    .quote .wrap { grid-template-columns: 1fr; gap: 12px; }
-    .quote .mark { font-size: 120px; }
+    .ag:last-child { border-bottom: none; }
+    .manifesto .body { grid-template-columns: 1fr; gap: 28px; }
+    .arow { grid-template-columns: 70px 1fr 1fr; gap: 20px; }
+    .arow .tag { display: none; }
+    .arow p { grid-column: 2 / -1; }
   }
 
-  /* ============ MOBILE ============ */
-  @media (max-width: 480px) {
-    .hero h1 { font-size: 48px; }
+  @media (max-width: 760px) {
+    section.block { padding: 64px 0; }
+    .wrap, .hero-inner { padding-left: 20px; padding-right: 20px; }
+    .nav-inner { grid-template-columns: 1fr auto auto; gap: 14px; padding: 12px 20px; }
+    .nav-links { display: none; }
+    .nav-links.open {
+      display: flex; flex-direction: column;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: var(--paper);
+      border-bottom: 1px solid var(--loam);
+      padding: 18px 24px; gap: 18px; z-index: 100;
+      animation: fadeIn .25s ease;
+    }
+    .nav-toggle { display: inline-flex; align-items: center; gap: 8px; }
+    .nav-cta { padding: 8px 12px; font-size: 10px; }
+    .brand span:last-child { font-size: 11px; }
+    .hero-inner { padding: 56px 20px 70px; gap: 24px; }
     .hero-eyebrow { flex-direction: column; gap: 8px; }
-    .hero-meta { grid-template-columns: 1fr; }
+    .hero h1 { max-width: 100%; }
+    .hero-foot { grid-template-columns: 1fr; gap: 22px; padding-top: 22px; }
+    .hero-lede { font-size: 15px; }
+    .hero-meta { grid-template-columns: 1fr 1fr; gap: 14px; }
+    .sec-head { grid-template-columns: 1fr; gap: 10px; margin-bottom: 28px; }
+    .sec-head .l { display: flex; align-items: baseline; gap: 16px; }
+    .sec-head .l .num { font-size: 44px; }
+    .sec-head .l .label { margin-bottom: 0; }
     .pillars { grid-template-columns: 1fr; }
-    .pillar { border-right: none; }
-    .contact h2 { font-size: 42px; }
-    .nav-inner { padding: 14px 16px; }
-    .wrap, .hero-inner { padding-left: 16px; padding-right: 16px; }
+    .pillar { border-right: none !important; border-bottom: 1px solid var(--loam); min-height: unset; padding: 22px 20px; }
+    .pillar:last-child { border-bottom: none; }
+    .quote { padding: 48px 20px; }
+    .quote .wrap { grid-template-columns: 1fr; gap: 8px; }
+    .quote .mark { font-size: 100px; }
+    .quote q { font-size: 26px; }
+    .arow { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; }
+    .arow:hover { padding-left: 0; }
+    .arow .idx { padding-top: 0; }
+    .arow h4 { font-size: 26px; }
+    .property .side { padding: 26px 22px; }
+    .property .facts { grid-template-columns: 1fr; }
+    .property .fact { border-right: none !important; padding-left: 0 !important; padding-right: 0 !important; border-bottom: 1px solid rgba(243,236,221,.25); }
+    .property .fact:last-child { border-bottom: none; }
+    .agenda-grid { grid-template-columns: 1fr; }
+    .ag { border-right: none; border-bottom: 1px solid var(--loam); padding: 22px 20px; }
+    .ag:last-child { border-bottom: none; }
+    .contact-inner { grid-template-columns: 1fr; gap: 28px; }
+    .contact-card { padding: 26px 22px; }
+    footer { padding: 28px 20px 22px; }
+    footer .wrap { grid-template-columns: 1fr; gap: 20px; padding: 0; }
+    footer .legal { flex-direction: column; gap: 8px; }
   }
 </style>
 </head>
@@ -606,7 +766,7 @@
 <nav class="nav">
   <div class="nav-inner">
     <a class="brand" href="#top"><span class="brand-dot"></span><span>Pellicer AgriScience</span></a>
-    <div class="nav-links">
+    <div class="nav-links" id="navLinks">
       <a href="#vision">Vision</a>
       <a href="#science">Science</a>
       <a href="#approach">Approach</a>
@@ -614,6 +774,9 @@
       <a href="#agenda">Agenda</a>
       <a href="#contact">Contact</a>
     </div>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu">
+      <span id="navToggleLabel">Menu</span>
+    </button>
     <a class="nav-cta" href="#contact">Get in touch <span class="arr">&rarr;</span></a>
   </div>
 </nav>
@@ -628,9 +791,9 @@
         <span>Central / South Tennessee &middot; Arkansas</span>
       </div>
       <h1>
-        Feeding the soil<br/>
-        that feeds<br/>
-        <em>the world.</em>
+        <span class="line"><span>Feeding the soil</span></span>
+        <span class="line"><span>that feeds</span></span>
+        <span class="line"><span><em>the world.</em></span></span>
       </h1>
       <div class="hero-foot">
         <p class="hero-lede">
@@ -671,18 +834,18 @@
   <section class="block manifesto" id="vision">
     <div class="wrap">
       <div class="sec-head">
-        <div class="l">
+        <div class="l reveal">
           <span class="label">01 &mdash; The vision</span>
           <div class="num">I.</div>
         </div>
-        <h2>Rebuilding the soil <em>from underneath.</em></h2>
+        <h2 class="reveal reveal-delay-1">Rebuilding the soil <em>from underneath.</em></h2>
       </div>
 
       <div class="body">
-        <p class="big">
+        <p class="big reveal">
           Modern agriculture taught the world to feed the <em>plant.</em> Our work is oriented around a different question &mdash; how to feed the <em>soil</em> that feeds the plant, at a cost any independent farm can absorb.
         </p>
-        <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="reveal reveal-delay-1" style="display:flex;flex-direction:column;gap:18px">
           <p>
             The amendment we are developing is designed to sustain soil microbiota rather than bypass it &mdash; sequestering carbon into complex hydrocarbon structures that function as bioavailable nutrition for the living system beneath every crop. In controlled laboratory trials, it has measurably outperformed conventional commercial fertilizers on crop longevity and productive-cycle length.
           </p>
@@ -701,33 +864,33 @@
   <section class="block science" id="science">
     <div class="wrap">
       <div class="sec-head">
-        <div class="l">
+        <div class="l reveal">
           <span class="label">02 &mdash; The science</span>
           <div class="num">II.</div>
         </div>
-        <h2>A process drawn from early chemistry, translated into modern soil science.</h2>
+        <h2 class="reveal reveal-delay-1">A process drawn from early chemistry, translated into modern soil science.</h2>
       </div>
 
       <div class="pillars">
-        <div class="pillar">
+        <div class="pillar reveal">
           <span class="n">01 &middot; Inputs</span>
           <h4>Widely available, low-cost source materials.</h4>
           <p>The primary feedstocks are abundant, accessible, and economically viable at small scale &mdash; no exotic inputs, no finite reserves, no industrial supply chain.</p>
           <div class="glyph">[ feedstock ]</div>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal reveal-delay-1">
           <span class="n">02 &middot; Process</span>
           <h4>Simple, repeatable, operator-runnable.</h4>
           <p>A production method designed to be executed with minimal equipment by trained operators &mdash; built for resilience, not for industrial capex.</p>
           <div class="glyph">[ method ]</div>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal reveal-delay-2">
           <span class="n">03 &middot; Formula</span>
           <h4>Concentrated at source, diluted at use.</h4>
           <p>A concentrated amendment designed to be diluted at the point of application &mdash; efficient to transport, efficient to store, efficient to deploy across variable terrain.</p>
           <div class="glyph">[ formulation ]</div>
         </div>
-        <div class="pillar">
+        <div class="pillar reveal reveal-delay-3">
           <span class="n">04 &middot; Foundation</span>
           <h4>Lost-science recovery; novel, non-obvious IP.</h4>
           <p>The approach draws on early chemistry knowledge largely absent from modern agricultural practice &mdash; giving the work a distinctive intellectual foundation.</p>
@@ -740,8 +903,8 @@
   <!-- QUOTE -->
   <section class="quote">
     <div class="wrap">
-      <div class="mark">&ldquo;</div>
-      <div>
+      <div class="mark reveal">&ldquo;</div>
+      <div class="reveal reveal-delay-1">
         <q>If we get the soil right, everything downstream of it &mdash; the yield, the nutrition, the resilience of the land &mdash; <em>follows.</em></q>
         <div class="attrib">Joshua Pellicer &middot; Founder &amp; Managing Member</div>
       </div>
@@ -793,7 +956,7 @@
         <h2>A working farm, held as a <em>research asset.</em></h2>
       </div>
 
-      <div class="layout">
+      <div class="layout reveal">
         <div class="photo" role="img" aria-label="Contoured agricultural landscape"></div>
         <div class="side">
           <h3>100+ acres<br/><em>for the work.</em></h3>
@@ -826,7 +989,7 @@
       </div>
 
       <div class="agenda-grid">
-        <div class="ag">
+        <div class="ag reveal">
           <div class="hd"><span class="k">Track 01</span><span class="st">Active</span></div>
           <h4>Microbial <em>feeding,</em> not bypass.</h4>
           <p>Characterizing how bio-identical hydrocarbon structures are taken up and metabolized by soil microbial communities &mdash; and how those communities feed the plant in return.</p>
@@ -836,7 +999,7 @@
             <div class="pt">Seasonal persistence</div>
           </div>
         </div>
-        <div class="ag">
+        <div class="ag reveal reveal-delay-1">
           <div class="hd"><span class="k">Track 02</span><span class="st">Scaling</span></div>
           <h4>Carbon into <em>the ground.</em></h4>
           <p>Studying the amendment&rsquo;s role as a pathway for long-form carbon sequestration into stable organic structures at the soil-microbe boundary, across varied substrates.</p>
@@ -846,7 +1009,7 @@
             <div class="pt">Longitudinal measurement</div>
           </div>
         </div>
-        <div class="ag">
+        <div class="ag reveal reveal-delay-2">
           <div class="hd"><span class="k">Track 03</span><span class="st">Field-ready</span></div>
           <h4>Crop longevity &amp; <em>productive life.</em></h4>
           <p>Measuring productive crop-cycle extension against conventional fertilizer controls, across a deliberate spread of row, pasture, and specialty varieties on the field site.</p>
@@ -864,7 +1027,7 @@
   <section class="block contact" id="contact">
     <div class="wrap">
       <div class="contact-inner">
-        <div>
+        <div class="reveal">
           <span class="label">06 &mdash; Contact</span>
           <h2 style="margin-top:16px">Working on something <em>adjacent?</em></h2>
           <p class="copy">
@@ -878,7 +1041,7 @@
           </p>
         </div>
 
-        <div class="contact-card">
+        <div class="contact-card reveal reveal-delay-1">
           <span class="l">Direct line</span>
           <div class="n">Joshua <em>Pellicer</em></div>
           <div class="rows">
@@ -887,7 +1050,7 @@
             <div class="r"><span class="rl">Direct</span><a class="rv" href="tel:+18085008025">(808) 500-8025</a></div>
             <div class="r"><span class="rl">Focus</span><span class="rv">Research &amp; partnerships</span></div>
           </div>
-          <a class="btn" href="mailto:joshua@pellicerlife.com?subject=Pellicer%20AgriScience%20%E2%80%94%20Inquiry">Send a message &rarr;</a>
+          <a class="btn" href="mailto:joshua@pellicerlife.com?subject=Pellicer%20AgriScience%20%E2%80%94%20Inquiry">Send a message</a>
         </div>
       </div>
     </div>
@@ -921,6 +1084,62 @@
     <span>Research-stage &middot; No commercial product offered for sale</span>
   </div>
 </footer>
+
+<script>
+  /* ---- Scroll-reveal observer ---- */
+  (function() {
+    var els = document.querySelectorAll('.reveal, .reveal-rule');
+    if (!els.length) return;
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function(el) { observer.observe(el); });
+  })();
+
+  /* ---- Mobile nav toggle ---- */
+  (function() {
+    var toggle = document.getElementById('navToggle');
+    var links = document.getElementById('navLinks');
+    var label = document.getElementById('navToggleLabel');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function() {
+      var open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open);
+      label.textContent = open ? 'Close' : 'Menu';
+    });
+    // Close menu when a link is clicked
+    links.querySelectorAll('a').forEach(function(a) {
+      a.addEventListener('click', function() {
+        links.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
+        label.textContent = 'Menu';
+      });
+    });
+  })();
+
+  /* ---- Active nav link on scroll ---- */
+  (function() {
+    var sections = document.querySelectorAll('section[id], header[id]');
+    var navLinks = document.querySelectorAll('.nav-links a');
+    if (!sections.length || !navLinks.length) return;
+    var observer = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting) {
+          var id = entry.target.getAttribute('id');
+          navLinks.forEach(function(link) {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+          });
+        }
+      });
+    }, { threshold: 0.2, rootMargin: '-80px 0px -50% 0px' });
+    sections.forEach(function(s) { observer.observe(s); });
+  })();
+</script>
 
 </body>
 </html>
